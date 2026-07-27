@@ -1,0 +1,122 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Company Outreach Generator",
+        "formDescription": "Enter a company to research",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "company name" },
+            { "fieldLabel": "website url" },
+            { "fieldLabel": "contact email" }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [0, 0],
+      "id": "a6c72e87-a75f-4745-a854-cf4c821308d6",
+      "name": "On form submission",
+      "webhookId": "181fa48d-fc27-41b1-9567-c4ce01032ae5"
+    },
+    {
+      "parameters": {
+        "url": "=https://r.jina.ai/{{ $json['website url'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [208, 0],
+      "id": "4731c375-bdf4-4180-88a0-2d8f6e005512",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "llama3.1:latest",
+          "mode": "list",
+          "cachedResultName": "llama3.1:latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Here is raw website content: {{ $json.data }}\n\nSummarize in 2-3 sentences what this company does.\nThen identify 1-2 likely operational pain points a small business in their position might have."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [416, 0],
+      "id": "89a4c903-ec05-441c-9003-1614e67422f1",
+      "name": "Message a model",
+      "credentials": {
+        "ollamaApi": { "id": "6uVEYTcBsPoTW7B4", "name": "Ollama account" }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1kpjeZrA9I8Tc_8qBA32biRcPS9knyLC6np-bHJC8mqU",
+          "mode": "list",
+          "cachedResultName": "Company Outreach Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kpjeZrA9I8Tc_8qBA32biRcPS9knyLC6np-bHJC8mqU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kpjeZrA9I8Tc_8qBA32biRcPS9knyLC6np-bHJC8mqU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company name": "={{ $('On form submission').item.json['company name'] }}",
+            "Website url": "={{ $('On form submission').item.json['website url'] }}",
+            "AI summary": "={{ $json.content }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "Company name", "displayName": "Company name", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Website url", "displayName": "Website url", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "AI summary", "displayName": "AI summary", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [768, 0],
+      "id": "3127016b-a246-4594-a6d9-f11be1d97599",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "LqjuFl97fPnuXt1I", "name": "Google Sheets account" }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": { "main": [[{ "node": "HTTP Request", "type": "main", "index": 0 }]] },
+    "HTTP Request": { "main": [[{ "node": "Message a model", "type": "main", "index": 0 }]] },
+    "Message a model": { "main": [[{ "node": "Append row in sheet", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "binaryMode": "separate", "availableInMCP": false },
+  "versionId": "1d82990c-4381-48c0-bf3e-6a69d17d3a35",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "67b126be2e835b9063466aa050ae7966e093428cd3682aadc2436caa84a64d7b"
+  },
+  "nodeGroups": [],
+  "id": "tIYHY57kzL00MR6c",
+  "tags": []
+}
